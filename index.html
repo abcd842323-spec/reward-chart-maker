@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Reward Chart Maker — Free Printable Sticker, Potty &amp; Behaviour Charts (Hindi + English) | By Mahesh Kumar</title>
+    <meta name="description" content="Make a free printable reward chart for your child: sticker stars, potty training and behaviour charts in Hindi + English, with your child's name, goal and reward. A4 print, PNG download." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#fdf6ec; --panel:#ffffff; --ink:#2d2a26; --muted:#6f675c;
+        --line:#ead9c2; --accent:#e8590c; --accent-ink:#ffffff;
+        --chip:#fdeeda; --field:#fffaf2; --shadow:0 10px 30px rgba(120,72,20,.12);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1d1712; --panel:#2a211a; --ink:#f5ead9; --muted:#c4b299;
+          --line:#4a3a2a; --accent:#ffa94d; --accent-ink:#2a1a05;
+          --chip:#3d2d1d; --field:#241b14; --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Baloo 2","Segoe UI",system-ui,sans-serif; line-height:1.45; }
+      .wrap{ max-width:1180px; margin:0 auto; padding:20px 16px 48px; }
+      h1{ font-size:clamp(26px,4.5vw,40px); font-weight:800; margin:6px 0 4px; letter-spacing:.2px; }
+      .sub{ color:var(--muted); font-size:clamp(15px,2.4vw,18px); margin:0 0 18px; max-width:720px; }
+      .layout{ display:grid; grid-template-columns:340px 1fr; gap:20px; align-items:start; }
+      .layout > *{ min-width:0; }
+      @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
+      .panel{ background:var(--panel); border:1px solid var(--line); border-radius:18px;
+        padding:18px; box-shadow:var(--shadow); }
+      .panel h2{ font-size:17px; margin:0 0 10px; font-weight:700; }
+      .panel h2:not(:first-child){ margin-top:20px; }
+      label.flabel{ display:block; font-size:13.5px; font-weight:600; color:var(--muted); margin:12px 0 5px; }
+      label.flabel:first-of-type{ margin-top:0; }
+      input[type="text"], select{ width:100%; padding:9px 12px; border:1.5px solid var(--line);
+        border-radius:10px; background:var(--field); color:var(--ink);
+        font-family:inherit; font-size:16px; }
+      input[type="text"]:focus, select:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+      .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+      .seg button{ flex:1 1 30%; border:1.5px solid var(--line); background:var(--field); color:var(--ink);
+        border-radius:12px; padding:10px 6px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; min-height:44px; }
+      .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+      .themes{ display:flex; gap:8px; flex-wrap:wrap; }
+      .theme-btn{ width:52px; height:52px; border-radius:14px; border:2.5px solid var(--line);
+        font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center; background:var(--field); }
+      .theme-btn[aria-pressed="true"]{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
+      .task-row{ display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+      .task-row input{ flex:1; }
+      .task-row .del{ flex:0 0 auto; width:40px; height:40px; border-radius:10px; border:1.5px solid var(--line);
+        background:var(--field); color:var(--muted); font-size:18px; cursor:pointer; }
+      .add-btn{ border:1.5px dashed var(--accent); color:var(--accent); background:transparent;
+        border-radius:10px; padding:9px 14px; font-family:inherit; font-weight:700; font-size:15px; cursor:pointer; min-height:44px; }
+      .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; }
+      .btn{ border-radius:12px; padding:12px 18px; font-family:inherit; font-size:16px; font-weight:800;
+        cursor:pointer; border:1.5px solid var(--accent); min-height:48px; }
+      .btn-primary{ background:var(--accent); color:var(--accent-ink); }
+      .btn-ghost{ background:transparent; color:var(--accent); }
+      .btn[disabled]{ opacity:.55; cursor:wait; }
+      .hint{ font-size:13.5px; color:var(--muted); margin-top:10px; }
+      .preview-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+      .preview-head h2{ font-size:19px; margin:0; font-weight:800; }
+      .preview-head span{ color:var(--muted); font-size:14px; }
+      #stage{ width:100%; overflow:hidden; position:relative; }
+      /* ---------- The printable chart: fixed A4-landscape design size 1122 x 794 ---------- */
+      #chart{ width:1122px; height:794px; transform-origin:top left; background:#ffffff; color:#33302b;
+        border-radius:10px; padding:34px 40px 26px; display:flex; flex-direction:column;
+        font-family:"Baloo 2","Segoe UI",system-ui,sans-serif; position:relative; overflow:hidden; }
+      #chart::before{ content:""; position:absolute; inset:10px; border:3px dashed var(--tc,#f08c00); border-radius:14px; pointer-events:none; }
+      .c-head{ display:flex; align-items:center; gap:18px; }
+      .c-mascot{ font-size:64px; line-height:1; }
+      .c-titleblock{ flex:1; }
+      .c-title{ font-size:40px; font-weight:800; color:var(--tc,#f08c00); line-height:1.1; margin:0; }
+      .c-title .hi{ display:block; font-size:24px; color:#8a8175; font-weight:700; }
+      .c-name{ font-size:21px; margin-top:2px; color:#33302b; }
+      .c-name b{ color:var(--tc,#f08c00); font-size:26px; }
+      .c-goalbox{ background:var(--tt,#fff4e0); border:2px solid var(--tc,#f08c00); border-radius:12px;
+        padding:10px 16px; font-size:17px; max-width:330px; }
+      .c-goalbox .k{ font-weight:800; color:var(--tc,#f08c00); font-size:13px; letter-spacing:.6px; text-transform:uppercase; }
+      .c-goalbox .v{ font-weight:700; font-size:19px; line-height:1.25; }
+      table.grid{ width:100%; border-collapse:separate; border-spacing:5px; margin-top:16px; flex:1; }
+      table.grid th, table.grid td{ text-align:center; }
+      table.grid th.day{ background:var(--tc,#f08c00); color:#fff; border-radius:9px; font-size:17px; padding:7px 2px; line-height:1.15; }
+      table.grid th.day .dhi{ display:block; font-size:13px; font-weight:600; opacity:.92; }
+      table.grid th.taskh{ background:var(--tt,#fff4e0); border-radius:9px; font-size:16.5px; padding:8px 10px;
+        text-align:left; color:#33302b; line-height:1.2; width:218px; }
+      table.grid th.taskh .thi{ display:block; font-size:13.5px; color:#8a8175; font-weight:600; }
+      table.grid td.cell{ background:#fffdf8; border:2px solid #eadfce; border-radius:10px; }
+      .star{ width:40px; height:40px; display:inline-block; vertical-align:middle; }
+      .path-wrap{ flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:8px; }
+      .path-grid{ display:grid; gap:14px; }
+      .spot{ aspect-ratio:1/1; border:3px solid var(--tc,#f08c00); border-radius:50%; background:#fffdf8;
+        display:flex; align-items:center; justify-content:center; position:relative; }
+      .spot .num{ position:absolute; top:2px; left:8px; font-size:14px; font-weight:700; color:#b3a88f; }
+      .spot .star{ width:52%; height:52%; }
+      .spot.finish{ background:var(--tt,#fff4e0); border-style:dashed; font-size:34px; }
+      .c-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:12px;
+        font-size:14.5px; color:#8a8175; }
+      .c-foot .brand{ font-weight:700; }
+      .c-total{ font-weight:800; color:var(--tc,#f08c00); font-size:16.5px; }
+      /* ---------- info sections ---------- */
+      .info{ margin-top:34px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      @media (max-width:900px){ .info{ grid-template-columns:1fr; } }
+      .info .card{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:var(--shadow); }
+      .info h3{ margin:0 0 8px; font-size:17px; }
+      .info p, .info li{ font-size:15px; color:var(--muted); }
+      .info ul{ margin:6px 0 0; padding-left:20px; }
+      .more{ margin-top:26px; background:var(--panel); border:1px solid var(--line); border-radius:16px;
+        padding:20px; box-shadow:var(--shadow); }
+      .more h3{ margin:0 0 6px; font-size:18px; }
+      .more p{ color:var(--muted); font-size:15.5px; margin:0 0 12px; }
+      .more a{ color:var(--accent); font-weight:700; }
+      .more .links{ display:flex; gap:10px; flex-wrap:wrap; }
+      .more .links a{ border:1.5px solid var(--accent); border-radius:10px; padding:10px 16px; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+      footer{ margin-top:30px; color:var(--muted); font-size:13.5px; text-align:center; }
+      @media print{
+        body{ background:#fff; }
+        .wrap{ max-width:none; padding:0; }
+        .controls-col, .preview-head, .info, .more, footer, .page-head{ display:none !important; }
+        #stage{ overflow:visible; height:auto !important; }
+        #chart{ transform:none !important; border-radius:0; }
+        @page{ size:A4 landscape; margin:0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="page-head">
+        <h1>Reward Chart Maker <span aria-hidden="true">⭐</span></h1>
+        <p class="sub">Apne bachche ke liye free printable chart banayein — sticker stars, potty training ya behaviour chart, Hindi + English me. Naam, goal aur reward likhein, theme chunein, aur A4 chart print ya PNG download karein. No sign-up, no watermark.</p>
+      </div>
+
+      <div class="layout">
+        <!-- ================= CONTROLS ================= -->
+        <div class="panel controls-col">
+          <h2>1 · Chart type chunein</h2>
+          <div class="seg" role="group" aria-label="Chart type">
+            <button type="button" data-type="reward" aria-pressed="true">Reward Chart</button>
+            <button type="button" data-type="potty" aria-pressed="false">Potty Chart</button>
+            <button type="button" data-type="behaviour" aria-pressed="false">Behaviour Chart</button>
+          </div>
+
+          <h2>2 · Bachche ki details</h2>
+          <label class="flabel" for="childName">Child's name · Bachche ka naam</label>
+          <input type="text" id="childName" value="Aarav" maxlength="24" autocomplete="off" />
+          <label class="flabel" for="goalText">Goal · Lakshya</label>
+          <input type="text" id="goalText" value="Roz brush aur nahana bina bole!" maxlength="60" autocomplete="off" />
+          <label class="flabel" for="rewardText">Reward · Inaam</label>
+          <input type="text" id="rewardText" value="Sunday ko park trip" maxlength="60" autocomplete="off" />
+
+          <label class="flabel" for="langSel">Chart language · Bhasha</label>
+          <select id="langSel">
+            <option value="both" selected>English + हिन्दी (dono)</option>
+            <option value="en">English only</option>
+            <option value="hi">हिन्दी only</option>
+          </select>
+
+          <h2>3 · Theme chunein</h2>
+          <div class="themes" role="group" aria-label="Theme" id="themeRow"></div>
+
+          <div id="tasksBlock">
+            <h2>4 · Kaam / Tasks (roz ke)</h2>
+            <div id="taskList"></div>
+            <button type="button" class="add-btn" id="addTask">+ Task jodein</button>
+            <p class="hint">Har task ke liye hafte ke 7 din star milega — bachcha khud star par sticker lagaye ya rang bhare.</p>
+          </div>
+
+          <div id="spotsBlock" hidden>
+            <h2>4 · Kitne stars?</h2>
+            <div class="seg" role="group" aria-label="Number of star spaces" id="spotsSeg">
+              <button type="button" data-spots="10" aria-pressed="false">10 stars</button>
+              <button type="button" data-spots="20" aria-pressed="true">20 stars</button>
+              <button type="button" data-spots="30" aria-pressed="false">30 stars</button>
+            </div>
+            <p class="hint">Har baar potty par try karne par ek star. Aakhri ghar = reward!</p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="pngBtn">⬇ PNG Download</button>
+            <button type="button" class="btn btn-ghost" id="pdfBtn">⬇ PDF Download (A4)</button>
+          </div>
+          <p class="hint">PDF seedha A4 Landscape me banta hai. Print karte samay <b>100% / Actual size</b> chunein taaki chart pura page par sahi size me aaye.</p>
+        </div>
+
+        <!-- ================= PREVIEW ================= -->
+        <div>
+          <div class="preview-head">
+            <h2>Aapka chart</h2>
+            <span>A4 Landscape · print-ready</span>
+          </div>
+          <div id="stage">
+            <div id="chart" aria-label="Reward chart preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= INFO ================= -->
+      <div class="info">
+        <div class="card">
+          <h3>Reward chart kaise kaam karta hai?</h3>
+          <p>Chart ko fridge ya bachche ke kamre ki deewaar par lagayein. Jab bachcha koi task pura kare, use us din ke star par sticker lagane ya rang bharne dein. Hafte ke aakhir me stars ginein — goal pura ho to reward dein.</p>
+        </div>
+        <div class="card">
+          <h3>Teeno charts, ek hi jagah</h3>
+          <ul>
+            <li><b>Reward Chart</b> — brush, nahana, khana, school bag jaise roz ke kaam.</li>
+            <li><b>Potty Chart</b> — har try par ek star, 10/20/30 stars ka rasta reward tak.</li>
+            <li><b>Behaviour Chart</b> — baat manna, sharing, please–thank you jaise achhe behaviour.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Parents ke liye tips</h3>
+          <ul>
+            <li>Ek hafte me 4–6 tasks hi rakhein — zyada tasks bachche ko confuse karte hain.</li>
+            <li>Star turant dein, der se diya star kaam nahi karta.</li>
+            <li>Reward chhota aur pakka rakhein — jo bola, wahi dein.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="more">
+        <h3>Good Morning Kids — aur free printables</h3>
+        <p>Ye chart <b>Good Morning Kids</b> ki free printable series ka hissa hai — Hindi + English toddler learning, ages 3–5. Blog par morning routine, rhymes aur printable pack (20 pages) bhi milega.</p>
+        <div class="links">
+          <a href="https://goodmorningkidsrhymes.blogspot.com/2026/11/good-morning-routine-for-toddlers-free.html" target="_blank" rel="noopener">Blog: Morning Routine + Printable Pack</a>
+          <a href="https://goodmorningkidsrhymes.blogspot.com/" target="_blank" rel="noopener">Good Morning Kids Blog</a>
+        </div>
+      </div>
+
+      <footer>Free for home and classroom use · Good Morning Kids — Hindi + English Toddler Printables, Ages 3–5</footer>
+    </div>
+
+    <script>
+      (function(){
+        "use strict";
+        var STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45l-5.8 3.05 1.1-6.47L2.6 9.45l6.5-.95z" fill="#fff7e8" stroke="STROKE" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+        var THEMES = [
+          { id:"rocket",   emoji:"🚀", color:"#e8590c", tint:"#fff0e2" },
+          { id:"dino",     emoji:"🦕", color:"#2b8a3e", tint:"#e6f6ea" },
+          { id:"unicorn",  emoji:"🦄", color:"#c2255c", tint:"#fdeef4" },
+          { id:"rainbow",  emoji:"🌈", color:"#1971c2", tint:"#e7f3fd" },
+          { id:"truck",    emoji:"🚚", color:"#e8a00c", tint:"#fdf6e0" }
+        ];
+
+        var TITLES = {
+          reward:    { en:"My Reward Chart",    hi:"मेरा इनाम चार्ट" },
+          potty:     { en:"My Potty Chart",     hi:"मेरी पॉटी चार्ट" },
+          behaviour: { en:"My Behaviour Chart", hi:"मेरा व्यवहार चार्ट" }
+        };
+        var DAYS = [
+          { en:"Mon", hi:"सोम" }, { en:"Tue", hi:"मंगल" }, { en:"Wed", hi:"बुध" },
+          { en:"Thu", hi:"गुरु" }, { en:"Fri", hi:"शुक्र" }, { en:"Sat", hi:"शनि" }, { en:"Sun", hi:"रवि" }
+        ];
+        var PRESETS = {
+          reward: [
+            { en:"Brushed my teeth", hi:"दाँत साफ़ किए" },
+            { en:"Took a bath", hi:"नहाया" },
+            { en:"Ate all my food", hi:"पूरा खाना खाया" },
+            { en:"Packed my school bag", hi:"स्कूल बैग तैयार किया" },
+            { en:"Read a book", hi:"किताब पढ़ी" },
+            { en:"Slept on time", hi:"समय पर सोया" }
+          ],
+          behaviour: [
+            { en:"Listened to Mummy-Papa", hi:"मम्मी-पापा की बात मानी" },
+            { en:"Shared my toys", hi:"खिलौने बाँटे" },
+            { en:"Said please & thank you", hi:"प्लीज़ और थैंक यू बोला" },
+            { en:"Ate without fuss", hi:"बिना नखरे खाना खाया" },
+            { en:"Was kind to everyone", hi:"सबके साथ अच्छा व्यवहार" },
+            { en:"No shouting today", hi:"आज चिल्लाया नहीं" }
+          ]
+        };
+        var L = {
+          nameLabel:  { en:"Star of the week:", hi:"इस हफ़्ते का स्टार:" },
+          goalLabel:  { en:"My Goal", hi:"मेरा लक्ष्य" },
+          rewardLabel:{ en:"My Reward", hi:"मेरा इनाम" },
+          totalGrid:  { en:"Total stars to win: ", hi:"कुल stars जीतने हैं: " },
+          totalPath:  { en:"stars to reach my reward!", hi:"stars और इनाम मेरा!" },
+          tryLine:    { en:"Every try gets a star — colour it or stick a sticker!", hi:"हर try पर एक star — रंग भरो या sticker लगाओ!" },
+          brand:      "Good Morning Kids · goodmorningkidsrhymes.blogspot.com"
+        };
+
+        var state = { type:"reward", theme:THEMES[0], spots:20, tasks:[] };
+
+        var $ = function(id){ return document.getElementById(id); };
+        var chart = $("chart"), stage = $("stage");
+
+        /* ---------- theme buttons ---------- */
+        var themeRow = $("themeRow");
+        THEMES.forEach(function(t){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "theme-btn"; b.textContent = t.emoji;
+          b.style.background = t.tint; b.title = t.id;
+          b.setAttribute("aria-pressed", t.id === state.theme.id ? "true" : "false");
+          b.addEventListener("click", function(){
+            state.theme = t;
+            themeRow.querySelectorAll(".theme-btn").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+            b.setAttribute("aria-pressed","true");
+            render();
+          });
+          themeRow.appendChild(b);
+        });
+
+        /* ---------- task editor ---------- */
+        function loadPreset(type){
+          state.tasks = PRESETS[type].map(function(t){ return { en:t.en, hi:t.hi, custom:"" }; });
+          buildTaskEditor();
+        }
+        function buildTaskEditor(){
+          var list = $("taskList"); list.innerHTML = "";
+          state.tasks.forEach(function(task, i){
+            var row = document.createElement("div"); row.className = "task-row";
+            var inp = document.createElement("input");
+            inp.type = "text"; inp.maxLength = 40; inp.value = task.custom || task.en;
+            inp.setAttribute("aria-label", "Task " + (i+1));
+            inp.addEventListener("input", function(){ task.custom = inp.value; render(); });
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "del"; del.textContent = "✕";
+            del.setAttribute("aria-label", "Remove task " + (i+1));
+            del.addEventListener("click", function(){
+              if (state.tasks.length > 1){ state.tasks.splice(i,1); buildTaskEditor(); render(); }
+            });
+            row.appendChild(inp); row.appendChild(del);
+            list.appendChild(row);
+          });
+          $("addTask").style.display = state.tasks.length >= 7 ? "none" : "";
+        }
+        $("addTask").addEventListener("click", function(){
+          if (state.tasks.length < 7){
+            state.tasks.push({ en:"New task", hi:"नया काम", custom:"" });
+            buildTaskEditor(); render();
+          }
+        });
+
+        /* ---------- chart type & spots ---------- */
+        document.querySelectorAll("[data-type]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            document.querySelectorAll("[data-type]").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+            btn.setAttribute("aria-pressed","true");
+            state.type = btn.getAttribute("data-type");
+            var isPotty = state.type === "potty";
+            $("tasksBlock").hidden = isPotty;
+            $("spotsBlock").hidden = !isPotty;
+            if (!isPotty) loadPreset(state.type);
+            if (isPotty && !$("goalText").dataset.touched){
+              $("goalText").value = "Har din potty par try karna!";
+            }
+            render();
+          });
+        });
+        document.querySelectorAll("[data-spots]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            document.querySelectorAll("[data-spots]").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+            btn.setAttribute("aria-pressed","true");
+            state.spots = parseInt(btn.getAttribute("data-spots"), 10);
+            render();
+          });
+        });
+        $("goalText").addEventListener("input", function(){ this.dataset.touched = "1"; render(); });
+        ["childName","rewardText"].forEach(function(id){ $(id).addEventListener("input", render); });
+        $("goalText").addEventListener("input", render);
+        $("langSel").addEventListener("change", render);
+
+        /* ---------- rendering ---------- */
+        function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+        function lang(){ return $("langSel").value; }
+        function pair(en, hi, hiClass){
+          var m = lang();
+          if (m === "en") return esc(en);
+          if (m === "hi") return esc(hi);
+          return esc(en) + '<span class="' + (hiClass||"") + '">' + esc(hi) + "</span>";
+        }
+        function starSVG(){ return STAR.replace("STROKE", state.theme.color); }
+
+        function headHTML(){
+          var name = $("childName").value.trim() || "My Child";
+          var goal = $("goalText").value.trim();
+          var reward = $("rewardText").value.trim();
+          var t = TITLES[state.type];
+          var title = lang() === "hi" ? esc(t.hi)
+            : esc(t.en) + (lang() === "both" ? '<span class="hi">' + esc(t.hi) + "</span>" : "");
+          var nameLine = (lang() === "en" ? L.nameLabel.en : lang() === "hi" ? L.nameLabel.hi
+            : L.nameLabel.en + " " + L.nameLabel.hi) + " <b>" + esc(name) + "</b>";
+          var box = "";
+          if (goal || reward){
+            box = '<div class="c-goalbox">'
+              + (goal ? '<div class="k">' + (lang()==="hi" ? L.goalLabel.hi : L.goalLabel.en) + '</div><div class="v">' + esc(goal) + "</div>" : "")
+              + (reward ? '<div class="k" style="margin-top:' + (goal?6:0) + 'px">' + (lang()==="hi" ? L.rewardLabel.hi : L.rewardLabel.en) + '</div><div class="v">' + esc(reward) + "</div>" : "")
+              + "</div>";
+          }
+          return '<div class="c-head"><div class="c-mascot">' + state.theme.emoji + '</div>'
+            + '<div class="c-titleblock"><p class="c-title">' + title + '</p>'
+            + '<div class="c-name">' + nameLine + "</div></div>" + box + "</div>";
+        }
+
+        function gridHTML(){
+          var html = '<table class="grid"><tr><th class="taskh" style="background:transparent"></th>';
+          DAYS.forEach(function(d){
+            html += '<th class="day">' + (lang()==="hi" ? esc(d.hi) : esc(d.en) + (lang()==="both" ? '<span class="dhi">' + esc(d.hi) + "</span>" : "")) + "</th>";
+          });
+          html += "</tr>";
+          state.tasks.forEach(function(task){
+            var label = task.custom ? esc(task.custom)
+              : (lang()==="hi" ? esc(task.hi) : esc(task.en) + (lang()==="both" ? '<span class="thi">' + esc(task.hi) + "</span>" : ""));
+            html += '<tr><th class="taskh">' + label + "</th>";
+            for (var i = 0; i < 7; i++) html += '<td class="cell">' + starSVG() + "</td>";
+            html += "</tr>";
+          });
+          html += "</table>";
+          var total = state.tasks.length * 7;
+          var tot = (lang()==="hi" ? L.totalGrid.hi : L.totalGrid.en) + total;
+          return { body: html, total: tot };
+        }
+
+        function pathHTML(){
+          var n = state.spots;
+          var cols = n <= 10 ? 5 : n <= 20 ? 7 : 8;
+          var cells = "";
+          for (var i = 1; i <= n; i++){
+            cells += '<div class="spot"><span class="num">' + i + "</span>" + starSVG() + "</div>";
+          }
+          cells += '<div class="spot finish" title="Reward!">🏆</div>';
+          var rows = Math.ceil((n + 1) / cols);
+          var body = '<div class="path-wrap"><div style="font-size:19px;font-weight:700;margin-bottom:12px">'
+            + (lang()==="hi" ? L.tryLine.hi : L.tryLine.en) + '</div>'
+            + '<div class="path-grid" style="grid-template-columns:repeat(' + cols + ',1fr)">' + cells + "</div></div>";
+          var tot = n + " " + (lang()==="hi" ? L.totalPath.hi : L.totalPath.en);
+          return { body: body, total: tot };
+        }
+
+        function render(){
+          chart.style.setProperty("--tc", state.theme.color);
+          chart.style.setProperty("--tt", state.theme.tint);
+          var part = state.type === "potty" ? pathHTML() : gridHTML();
+          chart.innerHTML = headHTML() + part.body
+            + '<div class="c-foot"><span class="brand">' + L.brand + '</span>'
+            + '<span class="c-total">' + esc(part.total) + "</span></div>";
+          fit();
+        }
+
+        /* ---------- scale fixed-size chart to stage width ---------- */
+        function fit(){
+          var w = stage.clientWidth;
+          var s = Math.min(1, w / 1122);
+          chart.style.transform = "scale(" + s + ")";
+          stage.style.height = (794 * s) + "px";
+        }
+        window.addEventListener("resize", fit);
+
+        /* ---------- downloads ---------- */
+        function fileBase(){
+          return (($("childName").value.trim() || "child").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") || "child")
+            + "-" + state.type + "-chart";
+        }
+        function capture(btn, label, done){
+          btn.disabled = true; btn.textContent = "Ban raha hai…";
+          var prev = chart.style.transform;
+          chart.style.transform = "none";
+          html2canvas(chart, { scale: 2, backgroundColor: "#ffffff", useCORS: true }).then(function(canvas){
+            chart.style.transform = prev;
+            done(canvas);
+            btn.disabled = false; btn.textContent = label;
+          }).catch(function(){
+            chart.style.transform = prev;
+            btn.disabled = false; btn.textContent = label;
+          });
+        }
+        $("pngBtn").addEventListener("click", function(){
+          capture(this, "⬇ PNG Download", function(canvas){
+            var a = document.createElement("a");
+            a.download = fileBase() + ".png";
+            a.href = canvas.toDataURL("image/png");
+            a.click();
+          });
+        });
+        $("pdfBtn").addEventListener("click", function(){
+          capture(this, "⬇ PDF Download (A4)", function(canvas){
+            var img = canvas.toDataURL("image/jpeg", 0.92);
+            var pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+            pdf.addImage(img, "JPEG", 0, 0, 297, 210);
+            pdf.save(fileBase() + ".pdf");
+          });
+        });
+
+        /* ---------- init ---------- */
+        loadPreset("reward");
+        render();
+        window.addEventListener("load", fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      })();
+    </script>
+  <!-- Gmail signup — Good Morning Kids email list (email-link verified) -->
+<section id="gmk-email-signup" style="max-width:640px;margin:28px auto 0;padding:20px 16px;text-align:center;border-top:2px dashed #f0c040;">
+<h3 style="margin:0 0 6px;font-size:18px;">Apna Gmail daalo — verify karo, naye free tools aur updates ki khabar pao</h3>
+<p style="margin:0 0 12px;color:#666;font-size:14px;">Hum aapke Gmail par ek verification link bhejenge. Link par click karte hi aapka email save ho jayega. Koi spam nahi.</p>
+<form id="gmkEmailForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+<input id="gmkEmailInput" type="email" required placeholder="aapka@gmail.com" style="flex:1;min-width:220px;max-width:320px;padding:10px 12px;font-size:15px;border:1px solid #ccc;border-radius:8px;" />
+<button type="submit" style="padding:10px 18px;font-size:15px;background:#f59e0b;color:#fff;border:none;border-radius:8px;cursor:pointer;">Verification Link Bhejo</button>
+</form>
+<p id="gmkEmailMsg" style="margin:10px 0 0;font-size:14px;min-height:20px;"></p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var TOOL_NAME = "reward-chart-maker";
+var TOOL_URL = "https://abcd842323-spec.github.io/reward-chart-maker/";
+var form = document.getElementById("gmkEmailForm");
+var input = document.getElementById("gmkEmailInput");
+var msg = document.getElementById("gmkEmailMsg");
+var fbDb = null;
+function show(color, text){ msg.style.color = color; msg.textContent = text; }
+function initFb(){
+if (typeof firebase === "undefined") return false;
+if (!firebase.apps || !firebase.apps.length) {
+firebase.initializeApp({apiKey:"AIzaSyBwPT-AfPvxH3AbEJ8IMPDVFwieZfvv-yg",authDomain:"good-morning-kids-17b08.firebaseapp.com",projectId:"good-morning-kids-17b08",storageBucket:"good-morning-kids-17b08.firebasestorage.app",messagingSenderId:"805083378699",appId:"1:805083378699:web:a904d43f2cd2933aedc30e"});
+}
+fbDb = firebase.firestore();
+return true;
+}
+function handleEmailLink(){
+if (typeof firebase === "undefined") return;
+if (!firebase.auth().isSignInWithEmailLink(window.location.href)) return;
+var email = window.localStorage.getItem("gmkEmailForSignIn");
+if (!email) {
+email = window.prompt("Verification ke liye apna Gmail dobara daalo:");
+if (!email) return;
+}
+if (!initFb()) { show("#c00", "Verify nahi ho paya — internet check karke dobara try karo."); return; }
+firebase.auth().signInWithEmailLink(email, window.location.href).then(function(){
+window.localStorage.removeItem("gmkEmailForSignIn");
+return fbDb.collection("toolEmails").add({email: email.trim().toLowerCase(), tool: TOOL_NAME, verified: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+}).then(function(){
+show("green", "Gmail verify ho gaya, dhanyavaad! \u2713");
+if (form) form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Verification link kaam nahi kar raha — naya link mangne ke liye dobara Gmail daalo.");
+});
+}
+form.addEventListener("submit", function(e){
+e.preventDefault();
+var email = input.value.trim().toLowerCase();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show("#c00", "Sahi Gmail daalo — jaise aapka@gmail.com"); return; }
+show("#666", "Verification link bhej rahe hain…");
+if (!initFb()) { show("#c00", "Abhi link nahi bhej paye — internet check karke dobara try karo."); return; }
+var actionCodeSettings = { url: TOOL_URL, handleCodeInApp: true };
+firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings).then(function(){
+window.localStorage.setItem("gmkEmailForSignIn", email);
+show("green", "Verification link bhej diya! Apne Gmail me link kholo aur verify karo — tabhi aapka email save hoga.");
+form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Link nahi bhej paye — dobara try karo.");
+});
+});
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", handleEmailLink);
+} else {
+handleEmailLink();
+}
+})();
+</script>
+
+
+<div style="text-align:center;padding:18px 12px 28px;color:#666;font-size:14px;">By Mahesh Kumar</div>
+
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>
